@@ -197,6 +197,18 @@ const googleObserver = new MutationObserver(() =>
 	googlePending = false;
 	clearTimeout(googleTimeout);
 	googleObserver.disconnect();
+	const logo = googleTranslation.querySelector('.goog-te-gadget a > img');
+	const branding = logo?.closest('.goog-te-gadget > span');
+	const leadIn = branding?.previousSibling;
+	if (leadIn?.nodeType === Node.TEXT_NODE)
+	{
+		// Google skips the widget controls, so the credit needs its own translatable element.
+		const credit = document.createElement('span');
+		credit.className = 'goog-te-gadget';
+		logo.alt = 'Google';
+		credit.append(leadIn, branding);
+		googleTranslation.append(credit);
+	}
 	const options = document.createDocumentFragment();
 	options.append(new Option('Browser default', 'auto'), new Option('English', 'en'));
 	for (const option of googlePicker.options)
