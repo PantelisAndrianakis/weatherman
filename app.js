@@ -133,7 +133,7 @@ async function getJson(url)
 	return res.json();
 }
 
-async function load(lat, lon, name)
+async function load(lat, lon, name, localizedId)
 {
 	const request = locationToken;
 	status('Loading weather...');
@@ -149,9 +149,42 @@ async function load(lat, lon, name)
 		{
 			return;
 		}
+		let displayName = name;
+		try
+		{
+			if (!localizedId && name && /\p{Script=Greek}/u.test(name))
+			{
+				const savedCity = name.split(',')[0];
+				const lookup = await getJson('https://geocoding-api.open-meteo.com/v1/search?count=10&language=el&name=' + encodeURIComponent(savedCity));
+				for (const match of lookup.results ?? [])
+				{
+					if (match.latitude === lat && match.longitude === lon)
+					{
+						localizedId = match.id;
+						break;
+					}
+				}
+			}
+			if (localizedId && request === locationToken)
+			{
+				const english = await getJson('https://geocoding-api.open-meteo.com/v1/get?language=en&id=' + localizedId);
+				if (english.name)
+				{
+					displayName = english.name + (english.country ? ', ' + english.country : '');
+				}
+			}
+		}
+		catch (err)
+		{
+			// The original place name remains available if the English lookup fails.
+		}
+		if (request !== locationToken)
+		{
+			return;
+		}
 		showToken++;
 		stripToken++;
-		place = { lat: lat, lon: lon, name: name, today: data.current.time.slice(0, 10), forecast: data, summaries: new Map() };
+		place = { lat: lat, lon: lon, name: displayName, today: data.current.time.slice(0, 10), forecast: data, summaries: new Map() };
 		place.possibleRain = getJson(forecastUrl + '&forecast_days=' + MODEL_COMPARISON_DAYS + '&models=ecmwf_ifs&hourly=weather_code').then(comparison =>
 		{
 			const primaryCodes = new Map();
@@ -182,7 +215,7 @@ async function load(lat, lon, name)
 		}).catch(() => null);
 		try
 		{
-			const savedPlace = JSON.stringify({ lat: lat, lon: lon, name: name });
+			const savedPlace = JSON.stringify({ lat: lat, lon: lon, name: displayName });
 			if (location.protocol === 'file:')
 			{
 				localStorage.setItem(SAVE_KEY, savedPlace);
@@ -197,7 +230,7 @@ async function load(lat, lon, name)
 		{
 			// Forecasts remain available when the browser blocks storage.
 		}
-		$('place').textContent = name ?? tr('Your location ({0}, {1})', lat, lon);
+		$('place').textContent = displayName ?? tr('Your location ({0}, {1})', lat, lon);
 		renderCurrent(data.current, data.current_units);
 		renderDaylight(place.today);
 		place.analog = {}; // strip date -> index in place.past it is predicted from
@@ -800,7 +833,7 @@ $('search').addEventListener('submit', async (e) =>
 			return;
 		}
 		const r = data.results[0];
-		await load(r.latitude, r.longitude, r.name + (r.country ? ', ' + r.country : ''));
+		await load(r.latitude, r.longitude, r.name + (r.country ? ', ' + r.country : ''), language === 'en' ? undefined : r.id);
 	}
 	catch (err)
 	{

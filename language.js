@@ -255,7 +255,7 @@ window.initWeatherTranslation = () =>
 	}
 };
 const googleScript = document.createElement('script');
-googleScript.src = 'https://translate.google.com/translate_a/element.js?cb=initWeatherTranslation';
+googleScript.src = 'https://translate.google.com/translate_a/element.js?cb=initWeatherTranslation&hl=en';
 googleScript.async = true;
 googleScript.addEventListener('error', useLocalLanguages, { once: true });
 document.addEventListener('DOMContentLoaded', () =>
