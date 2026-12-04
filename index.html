@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeatherMan</title>
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+	<header>
+		<h1 class="notranslate" translate="no"><img class="brand-icon" src="images/favicon.png" alt="" width="44" height="44"> WeatherMan</h1>
+		<div class="toolbar">
+			<form id="search">
+				<input id="city" type="search" placeholder="Search a city" aria-label="City" required>
+				<button type="submit" data-text="Search">Search</button>
+				<button type="button" id="locate" class="primary" aria-label="Use my location" title="Use my location">📍</button>
+			</form>
+			<select id="language" class="notranslate" translate="no" aria-label="Language">
+				<option value="auto" data-text="Browser default">Browser default</option>
+				<option value="en" lang="en">English</option>
+				<option value="el" lang="el">Ελληνικά</option>
+			</select>
+		</div>
+	</header>
+
+	<div id="status" class="muted" role="status">Finding your location...</div>
+
+	<div id="weather-layout">
+		<div class="weather-mascot-wide" aria-hidden="true"></div>
+		<div class="weather-cat" aria-hidden="true"></div>
+		<section id="now-card" hidden>
+			<div class="sky" aria-hidden="true"></div>
+			<p id="weather-label" class="current-label">Current weather</p>
+			<h2 id="place"></h2>
+			<div id="current"></div>
+		</section>
+		<figure id="daylight" class="daylight" hidden>
+			<figcaption data-text="Daylight">Daylight</figcaption>
+			<div id="daylight-track" class="daylight-track" aria-hidden="true"><span id="daylight-sun" hidden></span></div>
+			<dl id="daylight-times" class="daylight-times">
+				<div><dt data-text="Sunrise">Sunrise</dt><dd><time id="sunrise"></time></dd></div>
+				<div><dt data-text="Sunset">Sunset</dt><dd><time id="sunset"></time></dd></div>
+			</dl>
+			<p id="daylight-note" hidden></p>
+		</figure>
+
+		<section id="days-card" hidden>
+			<div class="dayhead">
+				<h2><span id="days-title">Next 30 days</span> <small class="muted" data-text="(dashed: from last year's weather)">(dashed: from last year's weather)</small></h2>
+				<label><span data-text="or pick any date">or pick any date</span> <input id="picker" type="date"></label>
+			</div>
+			<div class="strip-frame"><div id="days" class="strip"></div></div>
+		</section>
+
+		<section id="day-card" hidden>
+			<h2 id="day-title"></h2>
+			<p id="note" class="muted"></p>
+			<div class="strip-frame"><div id="hours" class="strip"></div></div>
+		</section>
+	</div>
+
+	<footer class="muted"><span data-text="Data:">Data:</span> <a href="https://open-meteo.com/">Open-Meteo</a>. <span data-text="Days 17 to 30 continue the stretch of last year that best matches the end of the forecast. Later dates show the same calendar day last year.">Days 17 to 30 continue the stretch of last year that best matches the end of the forecast. Later dates show the same calendar day last year.</span> <div id="google-translate" class="notranslate" translate="no"></div></footer>
+</main>
+
+<script src="language.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
